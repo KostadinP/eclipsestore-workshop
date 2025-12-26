@@ -1,0 +1,46 @@
+name: eclipse-workshop
+
+services:
+    localstack:
+        image: localstack/localstack:latest
+        container_name: eclipsestore-localstack
+        ports:
+            - "14566:4566"
+            - "4510-4559:4510-4559"
+        environment:
+            - SERVICES=s3
+            - DEBUG=0
+            - AWS_ACCESS_KEY_ID=test
+            - AWS_SECRET_ACCESS_KEY=test
+            - AWS_DEFAULT_REGION=us-east-1
+            - PERSISTENCE=1
+        volumes:
+            - localstack-data:/var/lib/localstack
+        healthcheck:
+            test: [ "CMD", "curl", "-f", "http://localhost:4566/_localstack/health" ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    localstack-init:
+        image: amazon/aws-cli:latest
+        container_name: eclipsestore-localstack-init
+        depends_on:
+            localstack:
+                condition: service_healthy
+        environment:
+            - AWS_ACCESS_KEY_ID=test
+            - AWS_SECRET_ACCESS_KEY=test
+            - AWS_DEFAULT_REGION=us-east-1
+        entrypoint: >
+            /bin/sh -c "
+            sleep 5;
+            aws --endpoint-url=http://localstack:4566 s3 mb s3://eclipsestore-data || true;
+            aws --endpoint-url=http://localstack:4566 s3 ls;
+            echo 'LocalStack S3 bucket created successfully';
+            exit 0;
+            "
+
+volumes:
+    localstack-data:
+        driver: local

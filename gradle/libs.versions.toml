@@ -1,0 +1,20 @@
+[versions]
+aws-sdk = "2.20.0"
+eclipsestore = "3.0.1"
+spring-boot = "3.5.6"
+spring-dependency-management = "1.1.7"
+
+[libraries]
+aws-s3 = { module = "software.amazon.awssdk:s3", version.ref = "aws-sdk" }
+eclipsestore-afs-aws-s3 = { module = "org.eclipse.store:afs-aws-s3", version.ref = "eclipsestore" }
+eclipsestore-spring-boot3 = { module = "org.eclipse.store:integrations-spring-boot3", version.ref = "eclipsestore" }
+eclipsestore-spring-boot3-console = { module = "org.eclipse.store:integrations-spring-boot3-console", version.ref = "eclipsestore" }
+eclipsestore-storage-restservice-springboot = { module = "org.eclipse.store:storage-restservice-springboot", version.ref = "eclipsestore" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-starter-web" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management" }
