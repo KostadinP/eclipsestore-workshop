@@ -35,38 +35,45 @@ public class EclipseStoreRecipeRepository implements RecipeRepository {
 
     @Override
     public Recipe save(Recipe recipe) {
-        // TODO: Implement save method in Task 2
-        throw new UnsupportedOperationException("save method is not yet implemented");
+        Optional<Recipe> existing = findById(recipe.getId());
+        if (existing.isEmpty()) {
+            dataRoot.getRecipes().add(recipe);
+            storageManager.store(dataRoot.getRecipes());
+        } else {
+            storageManager.store(recipe);
+        }
+        return recipe;
     }
 
     @Override
     public Optional<Recipe> findById(UUID id) {
-        // TODO: Implement findById method in Task 2
-        throw new UnsupportedOperationException("findById method is not yet implemented");
+        return dataRoot.getRecipes().stream()
+                .filter(recipe -> recipe.getId().equals(id))
+                .findFirst();
     }
 
     @Override
     public List<Recipe> findAll() {
-        // TODO: Implement findAll method in Task 2
-        throw new UnsupportedOperationException("findAll method is not yet implemented");
+        return List.copyOf(dataRoot.getRecipes());
     }
 
     @Override
     public List<Recipe> findByTitleContaining(String searchTerm) {
-        // TODO: Implement findByTitleContaining method in Task 2
-        throw new UnsupportedOperationException("findByTitleContaining method is not yet implemented");
+        return dataRoot.getRecipes().stream()
+                .filter(recipe -> recipe.getTitle().toLowerCase()
+                        .contains(searchTerm.toLowerCase()))
+                .toList();
     }
 
     @Override
     public void deleteById(UUID id) {
-        // TODO: Implement deleteById method in Task 2
-        throw new UnsupportedOperationException("deleteById method is not yet implemented");
+        dataRoot.getRecipes().removeIf(recipe -> recipe.getId().equals(id));
+        storageManager.store(dataRoot.getRecipes());
     }
 
     @Override
     public long count() {
-        // TODO: Implement count method in Task 2
-        throw new UnsupportedOperationException("count method is not yet implemented");
+        return dataRoot.getRecipes().size();
     }
 
 }
