@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import org.eclipse.serializer.reference.Lazy;
+
 public class Recipe {
     private UUID id;
     private String title;
@@ -13,8 +15,8 @@ public class Recipe {
     private int prepTimeMinutes;
     private int cookTimeMinutes;
     private int servings;
-    private List<Ingredient> ingredients = new ArrayList<>();
-    private List<RecipeStep> steps = new ArrayList<>();
+    private Lazy<List<Ingredient>> ingredients;
+    private Lazy<List<RecipeStep>> steps;
     private Product product;
     private Instant createdAt;
     private Instant modifiedAt;
@@ -26,15 +28,17 @@ public class Recipe {
         this.modifiedAt = Instant.now();
         this.title = title;
         this.description = description;
+        this.ingredients = Lazy.Reference(new ArrayList<>());
+        this.steps = Lazy.Reference(new ArrayList<>());
     }
 
     public void addIngredient(Ingredient ingredient) {
-        this.ingredients.add(ingredient);
+        this.ingredients.get().add(ingredient);
         this.modifiedAt = Instant.now();
     }
 
     public void addStep(RecipeStep step) {
-        this.steps.add(step);
+        this.steps.get().add(step);
         this.modifiedAt = Instant.now();
     }
 
@@ -83,11 +87,11 @@ public class Recipe {
     }
 
     public List<Ingredient> getIngredients() {
-        return ingredients;
+        return ingredients.get();
     }
 
     public List<RecipeStep> getSteps() {
-        return steps;
+        return steps.get();
     }
 
     public Product getProduct() {
@@ -107,8 +111,9 @@ public class Recipe {
         this.cookTimeMinutes = updatedRecipe.getCookTimeMinutes();
         this.servings = updatedRecipe.getServings();
         this.product = updatedRecipe.getProduct();
-        this.ingredients = updatedRecipe.getIngredients();
-        this.steps = updatedRecipe.getSteps();
+        this.ingredients = Lazy.Reference(updatedRecipe.getIngredients() != null ? updatedRecipe.getIngredients() :
+                new ArrayList<>());
+        this.steps = Lazy.Reference(updatedRecipe.getSteps() != null ? updatedRecipe.getSteps() : new ArrayList<>());
         this.modifiedAt = Instant.now();
     }
 }
