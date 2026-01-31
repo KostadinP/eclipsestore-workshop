@@ -45,10 +45,13 @@ public class EclipseStoreRecipeRepository implements RecipeRepository {
     public Recipe save(Recipe recipe) {
         lock.writeLock().lock();
         try {
-            Optional<Recipe> existing = findByIdInternal(recipe.getId());
-            if (existing.isEmpty()) {
+            boolean exists = dataRoot.getRecipeIndex().containsKey(recipe.getId());
+
+            if (!exists) {
                 dataRoot.getRecipes().add(recipe);
+                dataRoot.getRecipeIndex().put(recipe.getId(), recipe);
                 storageManager.store(dataRoot.getRecipes());
+                storageManager.store(dataRoot.getRecipeIndex());
             } else {
                 storageManager.store(recipe);
             }
@@ -62,20 +65,10 @@ public class EclipseStoreRecipeRepository implements RecipeRepository {
     public Optional<Recipe> findById(UUID id) {
         lock.readLock().lock();
         try {
-            return findByIdInternal(id);
+            return Optional.ofNullable(dataRoot.getRecipeIndex().get(id));
         } finally {
             lock.readLock().unlock();
         }
-    }
-
-    /**
-     * Internal method for finding by ID without acquiring lock.
-     * Used when lock is already held by calling method.
-     */
-    private Optional<Recipe> findByIdInternal(UUID id) {
-        return dataRoot.getRecipes().stream()
-                .filter(recipe -> recipe.getId().equals(id))
-                .findFirst();
     }
 
     @Override
@@ -106,7 +99,9 @@ public class EclipseStoreRecipeRepository implements RecipeRepository {
         lock.writeLock().lock();
         try {
             dataRoot.getRecipes().removeIf(recipe -> recipe.getId().equals(id));
+            dataRoot.getRecipeIndex().remove(id);
             storageManager.store(dataRoot.getRecipes());
+            storageManager.store(dataRoot.getRecipeIndex());
         } finally {
             lock.writeLock().unlock();
         }
